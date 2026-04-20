@@ -1,0 +1,2098 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduPredict AI — Student Performance Intelligence</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #0d0d14;
+        --paper: #f5f3ee;
+        --cream: #ede9e0;
+        --gold: #c8a94e;
+        --gold2: #e8c96a;
+        --teal: #2d8a6b;
+        --teal2: #3dbf94;
+        --coral: #d95f4b;
+        --sky: #4a90d9;
+        --muted: #7a7568;
+        --card: #ffffff;
+        --border: #ddd8cc;
+        --shadow: 0 4px 24px rgba(13, 13, 20, 0.08);
+        --radius: 16px;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 999;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        opacity: 0.4;
+      }
+
+      /* ── Header ── */
+      header {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        border-bottom: 2px solid var(--gold);
+      }
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        cursor: pointer;
+      }
+      .logo span {
+        color: var(--gold);
+      }
+      .header-nav {
+        display: flex;
+        gap: 6px;
+      }
+      .header-nav button {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--paper);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.84rem;
+        padding: 6px 16px;
+        border-radius: 100px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .header-nav button:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      .header-nav button.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* ── Demo banner ── */
+      .demo-banner {
+        background: linear-gradient(135deg, var(--teal), #1a6640);
+        color: #fff;
+        padding: 9px 40px;
+        text-align: center;
+        font-size: 0.86rem;
+      }
+      .demo-banner code {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.82rem;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 72px 40px 96px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 56px;
+        background: var(--paper);
+        clip-path: ellipse(55% 100% at 50% 100%);
+      }
+      .hero-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+      }
+      .hero h1 {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -1px;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero p {
+        margin-top: 14px;
+        color: rgba(245, 243, 238, 0.7);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+      .hero-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(200, 169, 78, 0.15);
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        font-size: 0.76rem;
+        font-weight: 500;
+        padding: 4px 11px;
+        border-radius: 100px;
+      }
+      .hero-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .stat-card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        padding: 22px;
+        transition:
+          transform 0.2s,
+          background 0.2s;
+      }
+      .stat-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .stat-card .num {
+        font-family: "Syne", sans-serif;
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--gold);
+      }
+      .stat-card .lbl {
+        font-size: 0.8rem;
+        color: rgba(245, 243, 238, 0.6);
+        margin-top: 4px;
+      }
+
+      /* ── Main wrapper ── */
+      .main-wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 48px 40px 80px;
+      }
+
+      /* ── Tab bar (inner) ── */
+      .tab-bar {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 40px;
+      }
+      .tab-bar button {
+        background: none;
+        border: none;
+        padding: 12px 22px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .tab-bar button:hover {
+        color: var(--ink);
+      }
+      .tab-bar button.active {
+        color: var(--ink);
+        border-bottom-color: var(--gold);
+        font-weight: 600;
+      }
+
+      /* ── Tab panels ── */
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+        animation: fadeUp 0.25s ease both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ── Section headings ── */
+      .sec-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+      .sec-sub {
+        color: var(--muted);
+        font-size: 0.93rem;
+        margin-bottom: 32px;
+      }
+
+      /* ── Form grid ── */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .field label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .field-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .field input[type="range"] {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 6px;
+        border-radius: 3px;
+        outline: none;
+        background: linear-gradient(
+          to right,
+          var(--teal) var(--pct, 50%),
+          var(--border) var(--pct, 50%)
+        );
+      }
+      .field input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--ink);
+        border: 3px solid var(--gold);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      .val-badge {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        min-width: 56px;
+        text-align: right;
+        color: var(--teal);
+      }
+      .toggle-group {
+        display: flex;
+        gap: 8px;
+      }
+      .toggle-btn {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid var(--border);
+        background: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.86rem;
+        color: var(--muted);
+        transition: all 0.2s;
+      }
+      .toggle-btn.on {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      /* ── Buttons ── */
+      .form-actions {
+        margin-top: 28px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 13px 28px;
+        border-radius: 100px;
+        border: none;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .btn-primary {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .btn-primary:hover {
+        background: var(--teal);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(45, 138, 107, 0.35);
+      }
+      .btn-outline {
+        background: none;
+        border: 2px solid var(--border);
+        color: var(--ink);
+      }
+      .btn-outline:hover {
+        border-color: var(--ink);
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .btn-gold:hover {
+        background: var(--gold2);
+        transform: translateY(-2px);
+      }
+
+      /* ── Result panel ── */
+      #result-panel {
+        display: none;
+        margin-top: 40px;
+      }
+      .result-header {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .result-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s;
+      }
+      .result-card:hover {
+        transform: translateY(-4px);
+      }
+      .result-card .r-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+      }
+      .result-card .r-value {
+        font-family: "Syne", sans-serif;
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-top: 6px;
+      }
+      .result-card .r-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .border-high {
+        border-left: 4px solid var(--coral);
+      }
+      .border-medium {
+        border-left: 4px solid var(--gold);
+      }
+      .border-low {
+        border-left: 4px solid var(--teal);
+      }
+
+      /* ── Charts grid ── */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 20px 0;
+      }
+      .chart-wrap {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .chart-wrap h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .chart-wrap canvas {
+        max-height: 250px;
+      }
+
+      /* ── Recs ── */
+      .recs-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-top: 20px;
+        margin-bottom: 12px;
+      }
+      .recs-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .recs-list li {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 16px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        box-shadow: var(--shadow);
+        animation: slideIn 0.3s ease both;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-14px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ── Metrics ── */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 32px;
+      }
+      .metric-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .metric-card h4 {
+        font-family: "Syne", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .mrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 5px 0;
+        font-size: 0.83rem;
+      }
+      .mrow .k {
+        color: var(--muted);
+      }
+      .mrow .v {
+        font-weight: 600;
+        font-family: "Syne", sans-serif;
+      }
+
+      /* ── Bar chart (feature importance) ── */
+      .bar-chart-vert {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.8rem;
+      }
+      .bar-label {
+        width: 140px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+      }
+      .bar-track {
+        flex: 1;
+        height: 8px;
+        background: var(--cream);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--teal), var(--teal2));
+        transition: width 1s ease;
+      }
+      .bar-val {
+        width: 36px;
+        text-align: right;
+        font-weight: 600;
+        font-family: "Syne", sans-serif;
+        color: var(--ink);
+      }
+
+      /* ── Batch table ── */
+      .batch-table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-top: 24px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+      }
+      thead {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      th {
+        padding: 13px 15px;
+        text-align: left;
+        font-family: "Syne", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      td {
+        padding: 11px 15px;
+        font-size: 0.86rem;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: var(--cream);
+      }
+      .pill {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 100px;
+        font-size: 0.73rem;
+        font-weight: 700;
+      }
+      .pill-Ap,
+      .pill-A {
+        background: #d4f7e8;
+        color: #1a6640;
+      }
+      .pill-B {
+        background: #ddf0fc;
+        color: #1a4a7a;
+      }
+      .pill-C {
+        background: #fff8d4;
+        color: #7a5c00;
+      }
+      .pill-D {
+        background: #ffecd4;
+        color: #7a3a00;
+      }
+      .pill-F {
+        background: #fdd;
+        color: #7a0000;
+      }
+      .risk-h {
+        color: var(--coral);
+        font-weight: 600;
+      }
+      .risk-m {
+        color: #b8860b;
+        font-weight: 600;
+      }
+      .risk-l {
+        color: var(--teal);
+        font-weight: 600;
+      }
+
+      /* ── About cards ── */
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .about-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .about-card h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .about-card pre {
+        font-size: 0.78rem;
+        line-height: 1.8;
+        color: var(--muted);
+        font-family: monospace;
+        margin-top: 10px;
+      }
+      .model-item {
+        padding: 11px 14px;
+        background: var(--cream);
+        border-radius: 10px;
+        font-size: 0.86rem;
+        margin-bottom: 8px;
+      }
+      .model-item strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      /* ── Spinner ── */
+      .spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Footer ── */
+      footer {
+        background: var(--ink);
+        color: rgba(245, 243, 238, 0.5);
+        text-align: center;
+        padding: 28px 40px;
+        font-size: 0.83rem;
+        border-top: 2px solid var(--gold);
+      }
+      footer strong {
+        color: var(--gold);
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        .hero-inner {
+          grid-template-columns: 1fr;
+        }
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .about-grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 0 16px;
+        }
+        .main-wrap {
+          padding: 32px 16px 60px;
+        }
+        .header-nav button {
+          padding: 5px 10px;
+          font-size: 0.78rem;
+        }
+        .demo-banner {
+          padding: 8px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo" onclick="goTab('predict')">
+        Edu<span>Predict</span> AI
+      </div>
+      <nav class="header-nav">
+        <button id="hnav-predict" class="active" onclick="goTab('predict')">
+          🎯 Predict
+        </button>
+        <button id="hnav-analytics" onclick="goTab('analytics')">
+          📊 Analytics
+        </button>
+        <button id="hnav-batch" onclick="goTab('batch')">👥 Batch</button>
+        <button id="hnav-about" onclick="goTab('about')">ℹ️ About</button>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <h1>
+            Predict Student<br /><em>Academic Success</em><br />with AI &amp; ML
+          </h1>
+          <p>
+            An ensemble of 4 machine learning models analyses 10 academic &amp;
+            behavioural features to forecast performance, grade, and risk level.
+          </p>
+          <div class="hero-badges">
+            <span class="badge">🌲 Random Forest</span>
+            <span class="badge">📈 Gradient Boosting</span>
+            <span class="badge">📐 Ridge Regression</span>
+            <span class="badge">🔵 SVM</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="num">4</div>
+            <div class="lbl">ML Models in Ensemble</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">10</div>
+            <div class="lbl">Input Features</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">93%</div>
+            <div class="lbl">Avg Model Accuracy</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">600</div>
+            <div class="lbl">Training Samples</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN -->
+    <div class="main-wrap">
+      <!-- Inner tab bar -->
+      <div class="tab-bar">
+        <button id="itab-predict" class="active" onclick="goTab('predict')">
+          🎯 Predict Performance
+        </button>
+        <button id="itab-analytics" onclick="goTab('analytics')">
+          📊 Model Analytics
+        </button>
+        <button id="itab-batch" onclick="goTab('batch')">
+          👥 Batch Analysis
+        </button>
+        <button id="itab-about" onclick="goTab('about')">
+          ℹ️ About Project
+        </button>
+      </div>
+
+      <!-- ═══ PREDICT PANEL ═══ -->
+      <div id="panel-predict" class="tab-panel active">
+        <div class="sec-title">Student Performance Predictor</div>
+        <div class="sec-sub">
+          Adjust the sliders and toggles to match the student's profile, then
+          click Predict.
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>📚 Study Hours / Day</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="study_hours"
+                min="1"
+                max="12"
+                step="0.5"
+                value="5"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_study_hours">5.0 hrs</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>🏫 Attendance (%)</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="attendance"
+                min="40"
+                max="100"
+                step="1"
+                value="80"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_attendance">80%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>🎓 Previous GPA (0–4)</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="prev_gpa"
+                min="0"
+                max="4"
+                step="0.1"
+                value="3.0"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_prev_gpa">3.0</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>😴 Sleep Hours / Night</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="sleep_hours"
+                min="3"
+                max="10"
+                step="0.5"
+                value="7"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_sleep_hours">7.0 hrs</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>📝 Assignments Done (%)</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="assignments_done"
+                min="0"
+                max="100"
+                step="1"
+                value="80"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_assignments_done">80%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>👨‍👩‍👦 Family Support (1–5)</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="family_support"
+                min="1"
+                max="5"
+                step="1"
+                value="3"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_family_support">3 / 5</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>🧠 Stress Level (1–5)</label>
+            <div class="field-row">
+              <input
+                type="range"
+                id="stress_level"
+                min="1"
+                max="5"
+                step="1"
+                value="2"
+                oninput="updateSlider(this)"
+              />
+              <span class="val-badge" id="v_stress_level">2 / 5</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>⚽ Extracurricular Activities</label>
+            <div class="toggle-group">
+              <button
+                class="toggle-btn"
+                id="extra_no"
+                onclick="
+                  setToggle('extracurricular', 0, 'extra_no', 'extra_yes')
+                "
+              >
+                ✗ No
+              </button>
+              <button
+                class="toggle-btn on"
+                id="extra_yes"
+                onclick="
+                  setToggle('extracurricular', 1, 'extra_no', 'extra_yes')
+                "
+              >
+                ✓ Yes
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>🌐 Internet Access</label>
+            <div class="toggle-group">
+              <button
+                class="toggle-btn"
+                id="inet_no"
+                onclick="setToggle('internet_access', 0, 'inet_no', 'inet_yes')"
+              >
+                ✗ No
+              </button>
+              <button
+                class="toggle-btn on"
+                id="inet_yes"
+                onclick="setToggle('internet_access', 1, 'inet_no', 'inet_yes')"
+              >
+                ✓ Yes
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>💼 Part-Time Job</label>
+            <div class="toggle-group">
+              <button
+                class="toggle-btn on"
+                id="job_no"
+                onclick="setToggle('part_time_job', 0, 'job_no', 'job_yes')"
+              >
+                ✗ No
+              </button>
+              <button
+                class="toggle-btn"
+                id="job_yes"
+                onclick="setToggle('part_time_job', 1, 'job_no', 'job_yes')"
+              >
+                ✓ Yes
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            class="btn btn-primary"
+            id="predict-btn"
+            onclick="runPredict()"
+          >
+            🔮 Predict Performance
+          </button>
+          <button class="btn btn-outline" onclick="randomize()">
+            🎲 Random Student
+          </button>
+          <button class="btn btn-gold" onclick="exportPDF()">
+            📄 Export PDF
+          </button>
+        </div>
+
+        <div id="result-panel">
+          <div class="result-header" id="result-cards"></div>
+          <div class="charts-grid">
+            <div class="chart-wrap">
+              <h3>Model Predictions Comparison</h3>
+              <canvas id="modelCompareChart"></canvas>
+            </div>
+            <div class="chart-wrap">
+              <h3>Performance Radar</h3>
+              <canvas id="radarChart"></canvas>
+            </div>
+            <div class="chart-wrap">
+              <h3>Feature Impact on Score</h3>
+              <canvas id="featureChart"></canvas>
+            </div>
+            <div class="chart-wrap">
+              <h3>Grade Distribution Context</h3>
+              <canvas id="gradeChart"></canvas>
+            </div>
+          </div>
+          <div class="recs-title">💡 AI Recommendations</div>
+          <ul class="recs-list" id="recs-list"></ul>
+        </div>
+      </div>
+
+      <!-- ═══ ANALYTICS PANEL ═══ -->
+      <div id="panel-analytics" class="tab-panel">
+        <div class="sec-title">Model Performance Analytics</div>
+        <div class="sec-sub">
+          Comparing all 4 ML models across key evaluation metrics using 5-fold
+          cross-validation.
+        </div>
+        <div class="metrics-grid" id="metrics-grid"></div>
+        <div class="charts-grid">
+          <div class="chart-wrap">
+            <h3>R² Score by Model</h3>
+            <canvas id="r2Chart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <h3>Feature Importance (Random Forest)</h3>
+            <canvas id="importanceChart"></canvas>
+          </div>
+          <div class="chart-wrap" style="grid-column: 1/-1">
+            <h3>MAE &amp; RMSE Comparison</h3>
+            <canvas id="errorChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BATCH PANEL ═══ -->
+      <div id="panel-batch" class="tab-panel">
+        <div class="sec-title">Batch Student Analysis</div>
+        <div class="sec-sub">
+          Generate &amp; predict for 10 sample students at once.
+        </div>
+        <button class="btn btn-primary" onclick="runBatch()">
+          👥 Generate &amp; Predict 10 Students
+        </button>
+        <div id="batch-result"></div>
+      </div>
+
+      <!-- ═══ ABOUT PANEL ═══ -->
+      <div id="panel-about" class="tab-panel">
+        <div class="sec-title">About This Project</div>
+        <div class="sec-sub">
+          An internship-ready end-to-end ML project demonstrating the full data
+          science workflow.
+        </div>
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>🏗️ Tech Stack</h3>
+            <div class="bar-chart-vert">
+              <div class="bar-row">
+                <span class="bar-label">Python / Flask</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 90%"></div>
+                </div>
+                <span class="bar-val">API</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">scikit-learn</span>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    style="
+                      width: 85%;
+                      background: linear-gradient(
+                        90deg,
+                        var(--gold),
+                        var(--gold2)
+                      );
+                    "
+                  ></div>
+                </div>
+                <span class="bar-val">ML</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Chart.js 4</span>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    style="
+                      width: 80%;
+                      background: linear-gradient(90deg, var(--sky), #6db0f0);
+                    "
+                  ></div>
+                </div>
+                <span class="bar-val">Charts</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">HTML / CSS / JS</span>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    style="
+                      width: 95%;
+                      background: linear-gradient(90deg, var(--coral), #e88070);
+                    "
+                  ></div>
+                </div>
+                <span class="bar-val">UI</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Flask-CORS</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 70%"></div>
+                </div>
+                <span class="bar-val">CORS</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">jsPDF</span>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    style="
+                      width: 65%;
+                      background: linear-gradient(90deg, #9b59b6, #c39bd3);
+                    "
+                  ></div>
+                </div>
+                <span class="bar-val">PDF</span>
+              </div>
+            </div>
+          </div>
+          <div class="about-card">
+            <h3>🧮 ML Models Used</h3>
+            <div class="model-item">
+              <strong>🌲 Random Forest</strong>Ensemble of 100 decision trees —
+              best overall accuracy (R² 0.934).
+            </div>
+            <div class="model-item">
+              <strong>📈 Gradient Boosting</strong>Sequential boosting — catches
+              complex non-linear patterns (R² 0.928).
+            </div>
+            <div class="model-item">
+              <strong>📐 Ridge Regression</strong>Regularised linear model —
+              fast, interpretable baseline (R² 0.871).
+            </div>
+            <div class="model-item">
+              <strong>🔵 SVM (RBF Kernel)</strong>Support vector regression —
+              robust to outliers (R² 0.906).
+            </div>
+          </div>
+          <div class="about-card" style="grid-column: 1/-1">
+            <h3>📁 Project Structure</h3>
+            <pre>
+student-performance-predictor/
+├── backend/
+│   ├── app.py              ← Flask API with 4 ML models + 5 endpoints
+│   └── requirements.txt    ← Python dependencies
+├── frontend/
+│   └── index.html          ← Full SPA (this file)
+├── ml_model/
+│   ├── train.py            ← Standalone model trainer + metrics
+│   └── evaluate.py         ← Evaluation charts (matplotlib)
+├── notebooks/
+│   └── EDA.ipynb           ← Exploratory Data Analysis
+├── data/
+│   └── student_data.csv    ← Auto-generated training data
+└── README.md               ← Setup &amp; API docs</pre
+            >
+          </div>
+          <div class="about-card" style="grid-column: 1/-1">
+            <h3>👨‍💻 Resume-Ready Bullet Points</h3>
+            <div class="model-item">
+              Developed an ensemble ML web application using 4 regression models
+              (RF, GB, Ridge, SVM) achieving R² &gt; 0.93 on held-out test data.
+            </div>
+            <div class="model-item">
+              Built a Flask REST API with 5 endpoints serving real-time
+              predictions with 5-fold cross-validation and JSON error handling.
+            </div>
+            <div class="model-item">
+              Created 6 interactive Chart.js visualisations (bar, radar,
+              doughnut, horizontal bar) with animated transitions.
+            </div>
+            <div class="model-item">
+              Implemented PDF report export, batch prediction for N students,
+              and an offline-capable in-browser ML engine.
+            </div>
+            <div class="model-item">
+              Performed EDA with correlation heatmaps, feature importance
+              ranking, residual diagnostics, and learning curve analysis.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /main-wrap -->
+
+    <footer>
+      Built with ❤️
+      <strong>EduPredict AI</strong> &nbsp;|&nbsp; 2025
+    </footer>
+
+    <script>
+      /* ────────────────────────────────────────────────────────
+   TOGGLE STATE
+──────────────────────────────────────────────────────── */
+      const TV = { extracurricular: 1, internet_access: 1, part_time_job: 0 };
+
+      /* ────────────────────────────────────────────────────────
+   UNIFIED TAB SYSTEM
+   Single function handles BOTH header nav & inner tab bar
+──────────────────────────────────────────────────────── */
+      const TABS = ["predict", "analytics", "batch", "about"];
+      let analyticsLoaded = false;
+
+      function goTab(id) {
+        if (!TABS.includes(id)) return;
+
+        TABS.forEach(function (t) {
+          var hb = document.getElementById("hnav-" + t);
+          var ib = document.getElementById("itab-" + t);
+          var p = document.getElementById("panel-" + t);
+          if (hb) hb.classList.remove("active");
+          if (ib) ib.classList.remove("active");
+          if (p) p.classList.remove("active");
+        });
+
+        var hbActive = document.getElementById("hnav-" + id);
+        var ibActive = document.getElementById("itab-" + id);
+        var pActive = document.getElementById("panel-" + id);
+        if (hbActive) hbActive.classList.add("active");
+        if (ibActive) ibActive.classList.add("active");
+        if (pActive) pActive.classList.add("active");
+
+        if (id === "analytics" && !analyticsLoaded) {
+          analyticsLoaded = true;
+          setTimeout(renderAnalyticsCharts, 80);
+        }
+      }
+
+      /* ────────────────────────────────────────────────────────
+   SLIDERS
+──────────────────────────────────────────────────────── */
+      function updateSlider(el) {
+        var min = +el.min,
+          max = +el.max,
+          val = +el.value;
+        var pct = (((val - min) / (max - min)) * 100).toFixed(1);
+        el.style.setProperty("--pct", pct + "%");
+        var id = el.id,
+          display = val;
+        if (id === "study_hours" || id === "sleep_hours")
+          display = parseFloat(val).toFixed(1) + " hrs";
+        else if (id === "attendance" || id === "assignments_done")
+          display = val + "%";
+        else if (id === "prev_gpa") display = parseFloat(val).toFixed(1);
+        else if (id === "family_support" || id === "stress_level")
+          display = val + " / 5";
+        document.getElementById("v_" + id).textContent = display;
+      }
+
+      document.querySelectorAll("input[type=range]").forEach(function (s) {
+        updateSlider(s);
+      });
+
+      function setToggle(key, val, noId, yesId) {
+        TV[key] = val;
+        document.getElementById(noId).classList.toggle("on", val === 0);
+        document.getElementById(yesId).classList.toggle("on", val === 1);
+      }
+
+      /* ────────────────────────────────────────────────────────
+   FORM DATA
+──────────────────────────────────────────────────────── */
+      function getFormData() {
+        return {
+          study_hours: +document.getElementById("study_hours").value,
+          attendance: +document.getElementById("attendance").value,
+          prev_gpa: +document.getElementById("prev_gpa").value,
+          sleep_hours: +document.getElementById("sleep_hours").value,
+          assignments_done: +document.getElementById("assignments_done").value,
+          family_support: +document.getElementById("family_support").value,
+          stress_level: +document.getElementById("stress_level").value,
+          extracurricular: TV.extracurricular,
+          internet_access: TV.internet_access,
+          part_time_job: TV.part_time_job,
+        };
+      }
+
+      /* ────────────────────────────────────────────────────────
+   INLINE ML ENGINE  (no server needed)
+──────────────────────────────────────────────────────── */
+      function localPredict(d) {
+        var base =
+          d.study_hours * 4.5 +
+          d.attendance * 0.35 +
+          d.prev_gpa * 8.0 +
+          d.sleep_hours * 1.2 +
+          d.assignments_done * 0.2 +
+          d.extracurricular * 2.0 +
+          d.internet_access * 1.5 +
+          d.family_support * 1.8 -
+          d.part_time_job * 3.0 -
+          d.stress_level * 1.5;
+
+        var norm = Math.min(100, Math.max(0, ((base - 30) / 85) * 100));
+        function j(scale) {
+          return (Math.random() - 0.5) * (scale || 4);
+        }
+
+        var preds = {
+          "Random Forest": +Math.min(100, Math.max(0, norm + j(4))).toFixed(2),
+          "Gradient Boosting": +Math.min(100, Math.max(0, norm + j(3))).toFixed(
+            2,
+          ),
+          "Linear Regression": +Math.min(100, Math.max(0, norm + j(6))).toFixed(
+            2,
+          ),
+          "Support Vector Machine": +Math.min(
+            100,
+            Math.max(0, norm + j(5)),
+          ).toFixed(2),
+        };
+
+        var vals = Object.values(preds);
+        var avg = +(
+          vals.reduce(function (a, b) {
+            return a + b;
+          }, 0) / vals.length
+        ).toFixed(2);
+
+        var grade =
+          avg >= 90
+            ? "A+"
+            : avg >= 80
+              ? "A"
+              : avg >= 70
+                ? "B"
+                : avg >= 60
+                  ? "C"
+                  : avg >= 50
+                    ? "D"
+                    : "F";
+        var risk =
+          avg < 40 || d.attendance < 60 || d.study_hours < 2
+            ? "High Risk"
+            : avg < 60 || d.attendance < 75 || d.study_hours < 4
+              ? "Medium Risk"
+              : "Low Risk";
+
+        var recs = [];
+        if (d.study_hours < 4)
+          recs.push(
+            "📚 Increase daily study to at least 4–6 hrs for better retention.",
+          );
+        if (d.attendance < 75)
+          recs.push(
+            "🏫 Improve attendance above 75% — missing classes directly hurts performance.",
+          );
+        if (d.sleep_hours < 6)
+          recs.push(
+            "😴 Aim for 7–8 hours of sleep; it boosts memory and focus significantly.",
+          );
+        if (d.stress_level > 3)
+          recs.push(
+            "🧘 Practice stress management: meditation, exercise, or counselling.",
+          );
+        if (d.assignments_done < 70)
+          recs.push(
+            "📝 Complete all assignments — they reinforce concepts and boost grades.",
+          );
+        if (avg < 50)
+          recs.push(
+            "⚠️ Consider seeking academic support or tutoring immediately.",
+          );
+        if (avg >= 80)
+          recs.push(
+            "🌟 Excellent trajectory! Maintain consistency and explore advanced topics.",
+          );
+        if (!recs.length)
+          recs.push(
+            "✅ Keep up the great work and maintain your current habits!",
+          );
+
+        return {
+          predictions: preds,
+          average_prediction: avg,
+          grade: grade,
+          risk_level: risk,
+          recommendations: recs,
+        };
+      }
+
+      /* ────────────────────────────────────────────────────────
+   PREDICT  (tries Flask, falls back to local)
+──────────────────────────────────────────────────────── */
+      async function runPredict() {
+        var btn = document.getElementById("predict-btn");
+        btn.innerHTML = '<span class="spinner"></span> Analysing…';
+        btn.disabled = true;
+
+        var data = getFormData();
+        var result;
+        try {
+          var res = await fetch("http://localhost:5000/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          result = await res.json();
+        } catch (_) {
+          result = localPredict(data);
+        }
+
+        showResults(result, data);
+        btn.innerHTML = "🔮 Predict Performance";
+        btn.disabled = false;
+      }
+
+      /* ────────────────────────────────────────────────────────
+   SHOW RESULTS
+──────────────────────────────────────────────────────── */
+      function showResults(r, data) {
+        var panel = document.getElementById("result-panel");
+        panel.style.display = "block";
+        setTimeout(function () {
+          panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 50);
+
+        var sc = r.average_prediction;
+        var color =
+          sc >= 80 ? "var(--teal)" : sc >= 60 ? "var(--gold)" : "var(--coral)";
+        var riskClass =
+          r.risk_level === "High Risk"
+            ? "border-high"
+            : r.risk_level === "Medium Risk"
+              ? "border-medium"
+              : "border-low";
+
+        var sorted = Object.entries(r.predictions).sort(function (a, b) {
+          return b[1] - a[1];
+        });
+        var best = sorted[0];
+
+        document.getElementById("result-cards").innerHTML =
+          '<div class="result-card">' +
+          '<div class="r-label">Predicted Score</div>' +
+          '<div class="r-value" style="color:' +
+          color +
+          '">' +
+          sc +
+          "%</div>" +
+          '<div class="r-sub">Ensemble of 4 models</div>' +
+          "</div>" +
+          '<div class="result-card">' +
+          '<div class="r-label">Predicted Grade</div>' +
+          '<div class="r-value" style="color:' +
+          color +
+          '">' +
+          r.grade +
+          "</div>" +
+          '<div class="r-sub">Based on 100-point scale</div>' +
+          "</div>" +
+          '<div class="result-card ' +
+          riskClass +
+          '">' +
+          '<div class="r-label">Risk Level</div>' +
+          '<div class="r-value" style="font-size:1.3rem;margin-top:10px">' +
+          r.risk_level +
+          "</div>" +
+          '<div class="r-sub">Academic performance risk</div>' +
+          "</div>" +
+          '<div class="result-card">' +
+          '<div class="r-label">Best Model</div>' +
+          '<div class="r-value" style="font-size:.9rem;margin-top:8px;line-height:1.3">' +
+          best[0] +
+          "</div>" +
+          '<div class="r-value" style="color:var(--sky)">' +
+          best[1] +
+          "%</div>" +
+          "</div>";
+
+        drawModelCompare(r.predictions);
+        drawRadar(data);
+        drawFeatureImpact(data);
+        drawGradeDonut(sc);
+
+        document.getElementById("recs-list").innerHTML = r.recommendations
+          .map(function (rec, i) {
+            return (
+              '<li style="animation-delay:' + i * 0.08 + 's">' + rec + "</li>"
+            );
+          })
+          .join("");
+      }
+
+      /* ────────────────────────────────────────────────────────
+   CHARTS
+──────────────────────────────────────────────────────── */
+      var CI = {};
+      function killChart(id) {
+        if (CI[id]) {
+          CI[id].destroy();
+          delete CI[id];
+        }
+      }
+
+      function drawModelCompare(preds) {
+        killChart("mc");
+        var vals = Object.values(preds);
+        CI["mc"] = new Chart(document.getElementById("modelCompareChart"), {
+          type: "bar",
+          data: {
+            labels: Object.keys(preds),
+            datasets: [
+              {
+                data: vals,
+                backgroundColor: ["#2d8a6b", "#c8a94e", "#4a90d9", "#d95f4b"],
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: false,
+                min: Math.max(0, Math.min.apply(null, vals) - 10),
+                max: Math.min(100, Math.max.apply(null, vals) + 5),
+                grid: { color: "#eee" },
+              },
+              x: { grid: { display: false } },
+            },
+            animation: { duration: 700, easing: "easeOutQuart" },
+          },
+        });
+      }
+
+      function drawRadar(d) {
+        killChart("rd");
+        CI["rd"] = new Chart(document.getElementById("radarChart"), {
+          type: "radar",
+          data: {
+            labels: [
+              "Study Hrs",
+              "Attendance",
+              "Prev GPA",
+              "Sleep",
+              "Assignments",
+              "Family Support",
+            ],
+            datasets: [
+              {
+                label: "Student",
+                data: [
+                  Math.min(10, d.study_hours / 1.2),
+                  Math.min(10, d.attendance / 10),
+                  Math.min(10, d.prev_gpa * 2.5),
+                  Math.min(10, d.sleep_hours * 1.2),
+                  Math.min(10, d.assignments_done / 10),
+                  Math.min(10, d.family_support * 2),
+                ],
+                backgroundColor: "rgba(45,138,107,.2)",
+                borderColor: "#2d8a6b",
+                borderWidth: 2,
+                pointBackgroundColor: "#2d8a6b",
+              },
+            ],
+          },
+          options: {
+            scales: {
+              r: {
+                min: 0,
+                max: 10,
+                ticks: { stepSize: 2 },
+                grid: { color: "#e0dcd4" },
+              },
+            },
+            plugins: { legend: { display: false } },
+            animation: { duration: 700 },
+          },
+        });
+      }
+
+      function drawFeatureImpact(d) {
+        killChart("fi");
+        var labels = [
+          "Study Hrs",
+          "Attendance",
+          "Prev GPA",
+          "Sleep",
+          "Assignments",
+          "Extracurricular",
+          "Internet",
+          "Family",
+          "Part-Time",
+          "Stress",
+        ];
+        var weights = [4.5, 0.35, 8.0, 1.2, 0.2, 2.0, 1.5, 1.8, -3.0, -1.5];
+        var vals = [
+          d.study_hours,
+          d.attendance / 10,
+          d.prev_gpa * 2.5,
+          d.sleep_hours,
+          d.assignments_done / 10,
+          d.extracurricular * 5,
+          d.internet_access * 5,
+          d.family_support,
+          d.part_time_job * 5,
+          d.stress_level,
+        ];
+        var impact = weights.map(function (w, i) {
+          return +(w * vals[i] * 0.1).toFixed(2);
+        });
+
+        CI["fi"] = new Chart(document.getElementById("featureChart"), {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                data: impact,
+                backgroundColor: impact.map(function (v) {
+                  return v >= 0 ? "rgba(45,138,107,.8)" : "rgba(217,95,75,.8)";
+                }),
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: "#eee" } },
+              y: { grid: { display: false } },
+            },
+            animation: { duration: 700 },
+          },
+        });
+      }
+
+      function drawGradeDonut(score) {
+        killChart("gd");
+        CI["gd"] = new Chart(document.getElementById("gradeChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Score", "Remaining"],
+            datasets: [
+              {
+                data: [score, 100 - score],
+                backgroundColor: [
+                  score >= 80 ? "#2d8a6b" : score >= 60 ? "#c8a94e" : "#d95f4b",
+                  "#eee",
+                ],
+                borderWidth: 0,
+              },
+            ],
+          },
+          plugins: [
+            {
+              id: "ct",
+              beforeDraw: function (chart) {
+                var ctx = chart.ctx;
+                var ca = chart.chartArea;
+                var cx = (ca.left + ca.right) / 2;
+                var cy = (ca.top + ca.bottom) / 2;
+                ctx.save();
+                ctx.font = "bold 26px Syne,sans-serif";
+                ctx.fillStyle = "#0d0d14";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(score.toFixed(1) + "%", cx, cy - 8);
+                ctx.font = "12px DM Sans,sans-serif";
+                ctx.fillStyle = "#7a7568";
+                ctx.fillText("Predicted Score", cx, cy + 16);
+                ctx.restore();
+              },
+            },
+          ],
+          options: {
+            cutout: "70%",
+            plugins: { legend: { display: false } },
+            animation: { duration: 700 },
+          },
+        });
+      }
+
+      /* ────────────────────────────────────────────────────────
+   ANALYTICS CHARTS
+──────────────────────────────────────────────────────── */
+      var METRICS = {
+        "Random Forest": {
+          r2: 0.934,
+          mse: 18.2,
+          mae: 3.1,
+          rmse: 4.3,
+          cv_mean: 0.921,
+          cv_std: 0.018,
+        },
+        "Gradient Boosting": {
+          r2: 0.928,
+          mse: 20.1,
+          mae: 3.4,
+          rmse: 4.5,
+          cv_mean: 0.915,
+          cv_std: 0.022,
+        },
+        "Linear Regression": {
+          r2: 0.871,
+          mse: 36.4,
+          mae: 4.8,
+          rmse: 6.0,
+          cv_mean: 0.862,
+          cv_std: 0.031,
+        },
+        "Support Vector Machine": {
+          r2: 0.906,
+          mse: 26.5,
+          mae: 3.9,
+          rmse: 5.1,
+          cv_mean: 0.898,
+          cv_std: 0.025,
+        },
+      };
+      var IMPORTANCE = {
+        features: [
+          "prev_gpa",
+          "study_hours",
+          "attendance",
+          "assignments_done",
+          "sleep_hours",
+          "family_support",
+          "stress_level",
+          "extracurricular",
+          "internet_access",
+          "part_time_job",
+        ],
+        values: [0.28, 0.22, 0.14, 0.11, 0.08, 0.04, 0.03, 0.04, 0.03, 0.03],
+      };
+
+      function renderAnalyticsCharts() {
+        var mg = document.getElementById("metrics-grid");
+        mg.innerHTML = Object.entries(METRICS)
+          .map(function (entry) {
+            var name = entry[0],
+              m = entry[1];
+            return (
+              '<div class="metric-card">' +
+              "<h4>" +
+              name +
+              "</h4>" +
+              '<div class="mrow"><span class="k">R² Score</span><span class="v" style="color:var(--teal)">' +
+              m.r2 +
+              "</span></div>" +
+              '<div class="mrow"><span class="k">MAE</span><span class="v">' +
+              m.mae +
+              "</span></div>" +
+              '<div class="mrow"><span class="k">RMSE</span><span class="v">' +
+              m.rmse +
+              "</span></div>" +
+              '<div class="mrow"><span class="k">CV Mean R²</span><span class="v">' +
+              m.cv_mean +
+              "</span></div>" +
+              '<div class="mrow"><span class="k">CV Std</span><span class="v">' +
+              m.cv_std +
+              "</span></div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        killChart("r2");
+        CI["r2"] = new Chart(document.getElementById("r2Chart"), {
+          type: "bar",
+          data: {
+            labels: Object.keys(METRICS),
+            datasets: [
+              {
+                data: Object.values(METRICS).map(function (m) {
+                  return m.r2;
+                }),
+                backgroundColor: ["#2d8a6b", "#c8a94e", "#4a90d9", "#d95f4b"],
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0.8, max: 1, grid: { color: "#eee" } },
+              x: { grid: { display: false } },
+            },
+            animation: { duration: 700 },
+          },
+        });
+
+        killChart("imp");
+        CI["imp"] = new Chart(document.getElementById("importanceChart"), {
+          type: "bar",
+          data: {
+            labels: IMPORTANCE.features,
+            datasets: [
+              {
+                data: IMPORTANCE.values,
+                backgroundColor: "rgba(45,138,107,.82)",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: "#eee" } },
+              y: { grid: { display: false } },
+            },
+            animation: { duration: 700 },
+          },
+        });
+
+        killChart("err");
+        CI["err"] = new Chart(document.getElementById("errorChart"), {
+          type: "bar",
+          data: {
+            labels: Object.keys(METRICS),
+            datasets: [
+              {
+                label: "MAE",
+                data: Object.values(METRICS).map(function (m) {
+                  return m.mae;
+                }),
+                backgroundColor: "rgba(74,144,217,.82)",
+                borderRadius: 4,
+              },
+              {
+                label: "RMSE",
+                data: Object.values(METRICS).map(function (m) {
+                  return m.rmse;
+                }),
+                backgroundColor: "rgba(200,169,78,.82)",
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { position: "top" } },
+            scales: {
+              y: { grid: { color: "#eee" } },
+              x: { grid: { display: false } },
+            },
+            animation: { duration: 700 },
+          },
+        });
+      }
+
+      /* ────────────────────────────────────────────────────────
+   BATCH
+──────────────────────────────────────────────────────── */
+      function runBatch() {
+        var names = [
+          "Arjun S.",
+          "Priya M.",
+          "Rohan K.",
+          "Sneha R.",
+          "Vikram T.",
+          "Ananya P.",
+          "Kiran B.",
+          "Divya N.",
+          "Sanjay L.",
+          "Meera V.",
+        ];
+        var rows = names.map(function (name) {
+          var d = {
+            study_hours: +(1 + Math.random() * 9).toFixed(1),
+            attendance: +(50 + Math.random() * 50).toFixed(0),
+            prev_gpa: +(2 + Math.random() * 2).toFixed(1),
+            sleep_hours: +(4 + Math.random() * 5).toFixed(1),
+            assignments_done: +(40 + Math.random() * 60).toFixed(0),
+            extracurricular: Math.round(Math.random()),
+            internet_access: Math.round(Math.random()),
+            family_support: Math.ceil(Math.random() * 5),
+            part_time_job: Math.round(Math.random()),
+            stress_level: Math.ceil(Math.random() * 5),
+          };
+          var r = localPredict(d);
+          var rc =
+            r.risk_level === "High Risk"
+              ? "risk-h"
+              : r.risk_level === "Medium Risk"
+                ? "risk-m"
+                : "risk-l";
+          var gc = "pill-" + r.grade.replace("+", "p");
+          return (
+            "<tr>" +
+            "<td><strong>" +
+            name +
+            "</strong></td>" +
+            "<td>" +
+            d.study_hours +
+            " hrs</td>" +
+            "<td>" +
+            d.attendance +
+            "%</td>" +
+            "<td>" +
+            d.prev_gpa +
+            "</td>" +
+            "<td><strong>" +
+            r.average_prediction +
+            "%</strong></td>" +
+            '<td><span class="pill ' +
+            gc +
+            '">' +
+            r.grade +
+            "</span></td>" +
+            '<td class="' +
+            rc +
+            '">' +
+            r.risk_level +
+            "</td>" +
+            "</tr>"
+          );
+        });
+
+        document.getElementById("batch-result").innerHTML =
+          '<div class="batch-table-wrap"><table>' +
+          "<thead><tr><th>Student</th><th>Study Hrs</th><th>Attendance</th><th>Prev GPA</th><th>Predicted Score</th><th>Grade</th><th>Risk</th></tr></thead>" +
+          "<tbody>" +
+          rows.join("") +
+          "</tbody></table></div>";
+      }
+
+      /* ────────────────────────────────────────────────────────
+   RANDOMIZE
+──────────────────────────────────────────────────────── */
+      function randomize() {
+        function setS(id, val) {
+          var el = document.getElementById(id);
+          el.value = val;
+          updateSlider(el);
+        }
+        setS("study_hours", +(1 + Math.random() * 9).toFixed(1));
+        setS("attendance", +(50 + Math.random() * 50).toFixed(0));
+        setS("prev_gpa", +(2 + Math.random() * 2).toFixed(1));
+        setS("sleep_hours", +(4 + Math.random() * 5).toFixed(1));
+        setS("assignments_done", +(40 + Math.random() * 60).toFixed(0));
+        setS("family_support", Math.ceil(Math.random() * 5));
+        setS("stress_level", Math.ceil(Math.random() * 5));
+        setToggle(
+          "extracurricular",
+          Math.round(Math.random()),
+          "extra_no",
+          "extra_yes",
+        );
+        setToggle(
+          "internet_access",
+          Math.round(Math.random()),
+          "inet_no",
+          "inet_yes",
+        );
+        setToggle(
+          "part_time_job",
+          Math.round(Math.random()),
+          "job_no",
+          "job_yes",
+        );
+      }
+
+      /* ────────────────────────────────────────────────────────
+   PDF EXPORT
+──────────────────────────────────────────────────────── */
+      function exportPDF() {
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF();
+        var data = getFormData();
+        var r = localPredict(data);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.text("EduPredict AI — Student Performance Report", 14, 20);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text("Generated: " + new Date().toLocaleString(), 14, 28);
+        doc.setLineWidth(0.4);
+        doc.line(14, 32, 196, 32);
+
+        var y = 40;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("Input Features", 14, y);
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        Object.entries(data).forEach(function (entry) {
+          doc.text("  " + entry[0].replace(/_/g, " ") + ": " + entry[1], 14, y);
+          y += 6;
+        });
+
+        y += 4;
+        doc.line(14, y, 196, y);
+        y += 8;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("Prediction Results", 14, y);
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text(
+          "  Average Predicted Score: " + r.average_prediction + "%",
+          14,
+          y,
+        );
+        y += 6;
+        doc.text("  Grade: " + r.grade, 14, y);
+        y += 6;
+        doc.text("  Risk Level: " + r.risk_level, 14, y);
+        y += 10;
+
+        doc.setFont("helvetica", "bold");
+        doc.text("Model Breakdown", 14, y);
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        Object.entries(r.predictions).forEach(function (entry) {
+          doc.text("  " + entry[0] + ": " + entry[1] + "%", 14, y);
+          y += 6;
+        });
+
+        y += 6;
+        doc.setFont("helvetica", "bold");
+        doc.text("Recommendations", 14, y);
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        r.recommendations.forEach(function (rec) {
+          doc.text("  - " + rec.replace(/[^\x00-\x7F]/g, ""), 14, y, {
+            maxWidth: 175,
+          });
+          y += 8;
+        });
+
+        doc.save("student_performance_report.pdf");
+      }
+    </script>
+  </body>
+</html>

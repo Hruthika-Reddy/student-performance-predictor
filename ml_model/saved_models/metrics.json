@@ -1,0 +1,26 @@
+{
+  "Random Forest": {
+    "r2": 0.8928,
+    "mae": 4.8234,
+    "rmse": 6.0996,
+    "cv_mean": 0.8687
+  },
+  "Gradient Boosting": {
+    "r2": 0.936,
+    "mae": 3.7746,
+    "rmse": 4.7109,
+    "cv_mean": 0.9117
+  },
+  "Ridge Regression": {
+    "r2": 0.9706,
+    "mae": 2.5081,
+    "rmse": 3.1927,
+    "cv_mean": 0.9526
+  },
+  "Support Vector Machine": {
+    "r2": 0.9124,
+    "mae": 4.4687,
+    "rmse": 5.5147,
+    "cv_mean": 0.9019
+  }
+}
